@@ -1,0 +1,6 @@
+outs:
+- md5: 9e5a509b048bfbfa3f990a9f578dfb27
+  size: 5516
+  isexec: true
+  hash: md5
+  path: reviews.csv
