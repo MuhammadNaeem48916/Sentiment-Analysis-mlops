@@ -1,0 +1,27 @@
+# DVC managed
+*.pkl
+*.joblib
+
+# Keep DVC pointers
+!*.dvc
+!.dvc/
+
+# MLflow
+mlruns/
+mlflow.db
+
+# Docker outputs
+outputs/
+
+# Python
+__pycache__/
+*.pyc
+venv
+.venv/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
