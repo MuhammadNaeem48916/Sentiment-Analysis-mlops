@@ -1,0 +1,13 @@
+{
+  "model_type": "logistic",
+  "params": {
+    "C": 1.0,
+    "max_features": 5000
+  },
+  "accuracy": 0.9444,
+  "f1_macro": 0.9441,
+  "f1_weighted": 0.9441,
+  "f1_negative": 1.0,
+  "f1_neutral": 0.9091,
+  "f1_positive": 0.9231
+}
