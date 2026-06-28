@@ -1,0 +1,17 @@
+data/
+models/
+outputs/
+mlruns/
+mlflow.db
+.git/
+.gitignore
+.dvc/
+*.dvc
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+*.ipynb
+.DS_Store
+README.md

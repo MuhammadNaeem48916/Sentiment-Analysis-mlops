@@ -1,0 +1,47 @@
+services:
+
+  mlflow:
+    image: python:3.10-slim
+    working_dir: /app
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./mlruns:/app/mlruns
+    command: >
+      sh -c "pip install mlflow -q &&
+             mlflow server
+             --host 0.0.0.0
+             --port 5000
+             --backend-store-uri ./mlruns
+             --default-artifact-root ./mlruns"
+
+  training:
+    build:
+      context: .
+      dockerfile: Dockerfile.train
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./outputs:/app/outputs
+      - ./metrics:/app/metrics
+      - ./mlruns:/app/mlruns
+    depends_on:
+      - mlflow
+    command: python src/train.py logistic C=1.0
+
+  serving:
+    build:
+      context: .
+      dockerfile: Dockerfile.serve
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_NAME=sentiment-logistic
+      - MODEL_VERSION=1
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    volumes:
+      - ./mlruns:/app/mlruns
+    depends_on:
+      - mlflow
