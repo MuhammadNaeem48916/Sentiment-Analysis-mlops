@@ -1,19 +1,23 @@
 services:
 
   mlflow:
-    image: python:3.10-slim
-    working_dir: /app
+    image: ghcr.io/mlflow/mlflow:v2.9.2
     ports:
       - "5000:5000"
     volumes:
-      - ./mlruns:/app/mlruns
+      - ./mlruns:/mlruns
     command: >
-      sh -c "pip install mlflow -q &&
-             mlflow server
-             --host 0.0.0.0
-             --port 5000
-             --backend-store-uri ./mlruns
-             --default-artifact-root ./mlruns"
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri /mlruns
+      --default-artifact-root /mlruns
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
 
   training:
     build:
@@ -21,6 +25,7 @@ services:
       dockerfile: Dockerfile.train
     environment:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - GIT_PYTHON_REFRESH=quiet
     volumes:
       - ./data:/app/data
       - ./models:/app/models
@@ -28,7 +33,8 @@ services:
       - ./metrics:/app/metrics
       - ./mlruns:/app/mlruns
     depends_on:
-      - mlflow
+      mlflow:
+        condition: service_healthy
     command: python src/train.py logistic C=1.0
 
   serving:
@@ -44,4 +50,5 @@ services:
     volumes:
       - ./mlruns:/app/mlruns
     depends_on:
-      - mlflow
+      mlflow:
+        condition: service_healthy

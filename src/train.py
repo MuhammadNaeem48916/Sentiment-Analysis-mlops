@@ -79,7 +79,6 @@ def get_pipeline(model_type, params):
         clf = LogisticRegression(
             C=params.get("C", 1.0),
             max_iter=params.get("max_iter", 1000),
-            multi_class="multinomial",
             random_state=42
         )
 
